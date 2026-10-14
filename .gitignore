@@ -1,0 +1,28 @@
+# build output
+/otraced.exe
+/otraced
+/*.exe
+/*.exe~
+/drivers/otrace/build/
+/build/
+
+# editor / OS noise
+*~
+Thumbs.db
+.vscode/
+
+# local engine state: session logs, and the CA PRIVATE KEY.
+# Never commit this directory.
+/_m0data/
+*.har
+*.pcap
+*.log
+*.err
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# node
+node_modules/

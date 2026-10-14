@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenTrace</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="ribbon">
+    <div class="brand">
+      <span class="logo">OT</span>
+      <div class="brand-text">
+        <strong>OpenTrace</strong>
+        <small>system HTTP/HTTPS debugger</small>
+      </div>
+    </div>
+
+    <div class="ribbon-group">
+      <button id="btn-capture" class="btn btn-primary" title="Start/stop capture">Stop capture</button>
+      <button id="btn-clear" class="btn" title="Clear the session">Clear</button>
+    </div>
+
+    <div class="ribbon-group grow">
+      <input id="filter" class="filter" type="search" placeholder="Filter by url / host / method / process / status…" />
+      <select id="method" class="select" title="Filter by method">
+        <option value="">All methods</option>
+        <option>GET</option><option>POST</option><option>PUT</option>
+        <option>PATCH</option><option>DELETE</option><option>OPTIONS</option><option>HEAD</option>
+      </select>
+      <label class="toggle" title="Hide loopback (127.0.0.1) IPC chatter">
+        <input id="hide-loopback" type="checkbox" checked /> hide loopback
+      </label>
+      <label class="toggle" title="Hide flows that were only observed, never intercepted (no bodies)">
+        <input id="hide-observed" type="checkbox" /> decrypted only
+      </label>
+    </div>
+
+    <div class="ribbon-group">
+      <button id="btn-export-har" class="btn" title="Export the session as HAR">Export HAR</button>
+      <button id="btn-ca" class="btn" title="Download the root certificate">Root CA</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="grid-pane">
+      <div class="grid-scroll">
+        <table id="flows" class="flows">
+          <thead>
+            <tr>
+              <th class="c-id">#</th>
+              <th class="c-method">Method</th>
+              <th class="c-host">Host</th>
+              <th class="c-url">URL</th>
+              <th class="c-status">Status</th>
+              <th class="c-size">Size</th>
+              <th class="c-time">Time</th>
+              <th class="c-proc">Process</th>
+            </tr>
+          </thead>
+          <tbody id="flows-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="detail-pane">
+      <div id="detail-empty" class="empty">
+        <p>Select a request to inspect it.</p>
+        <p class="muted">Traffic appears here as it is captured. Enable HTTPS bodies by trusting the root CA.</p>
+      </div>
+
+      <div id="detail" class="detail" hidden>
+        <div class="detail-head">
+          <div id="detail-title" class="detail-title"></div>
+          <div id="detail-sub" class="detail-sub"></div>
+        </div>
+
+        <nav class="tabs">
+          <button class="tab active" data-tab="req-headers">Request headers</button>
+          <button class="tab" data-tab="req-body">Request body</button>
+          <button class="tab" data-tab="res-headers">Response headers</button>
+          <button class="tab" data-tab="res-body">Response body</button>
+          <button class="tab" data-tab="summary">Summary</button>
+          <button class="tab" data-tab="messages">Messages</button>
+        </nav>
+
+        <div class="tab-body">
+          <pre id="pane-req-headers" class="pane active"></pre>
+          <pre id="pane-req-body" class="pane"></pre>
+          <pre id="pane-res-headers" class="pane"></pre>
+          <pre id="pane-res-body" class="pane"></pre>
+          <pre id="pane-summary" class="pane"></pre>
+          <pre id="pane-messages" class="pane"></pre>
+        </div>
+
+        <div class="detail-actions">
+          <button id="btn-curl" class="btn">Copy as cURL</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="stat-capture">capture: …</span>
+    <span id="stat-count">0 requests</span>
+    <span id="stat-stats"></span>
+    <span class="spacer"></span>
+    <span id="stat-conn">connecting…</span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

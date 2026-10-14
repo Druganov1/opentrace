@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OpenTrace capture driver (WDM, WFP callouts). Build with the WDK installed:
+       msbuild otrace.vcxproj /p:Configuration=Release /p:Platform=x64
+     build.ps1 wraps this and locates VS + the WDK.
+     NOTE: authored against the WDK but not yet compiled - the WDK is not
+     installed on the authoring machine. Expect a compile pass. -->
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{6f0a2c11-3b7e-4d21-9c8a-11c0ffee0001}</ProjectGuid>
+    <RootNamespace>otrace</RootNamespace>
+    <ConfigurationType>Driver</ConfigurationType>
+    <DriverType>WDM</DriverType>
+    <DriverTargetPlatform>Desktop</DriverTargetPlatform>
+    <PlatformToolset>WindowsKernelModeDriver10.0</PlatformToolset>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <TargetVersion>Windows10</TargetVersion>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <TargetVersion>Windows10</TargetVersion>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <PropertyGroup>
+    <TargetName>otrace</TargetName>
+    <OutDir>$(SolutionDir)build\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)build\obj\$(Platform)\$(Configuration)\</IntDir>
+    <!-- We sign explicitly with sign.ps1, and this WDK ships no InfVerif.dll.
+         A .cat is not needed to load a primitive driver via sc.exe. -->
+    <SignMode>Off</SignMode>
+    <EnableTestSign>false</EnableTestSign>
+    <EnableInf2cat>false</EnableInf2cat>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <PreprocessorDefinitions>_WIN64;WIN64;NT;POOL_NX_OPTIN=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- The WDK enables Spectre mitigation by default, which requires the
+           optional "Spectre-mitigated libs" VS component. Not needed for a
+           test-signed development driver. -->
+      <SpectreMitigation>false</SpectreMitigation>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>fwpkclnt.lib;ntstrsafe.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EntryPointSymbol>DriverEntry</EntryPointSymbol>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <ClCompile Include="otrace.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="otrace.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Inf Include="otrace.inf">
+      <!-- Installed via sc.exe, not INF/PnP; keep it out of stamping/packaging. -->
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </Inf>
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+
+  <!-- This WDK does not ship InfVerif.dll; INF validation is optional QA. -->
+  <Target Name="InfVerif" />
+</Project>

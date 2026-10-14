@@ -1,0 +1,19 @@
+{
+  "name": "@otrace/client",
+  "version": "0.1.0",
+  "description": "Node.js adapter and addon API for the OpenTrace HTTP/HTTPS debugging engine",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["http", "https", "debugging", "proxy", "mitm", "opentrace"],
+  "license": "MIT"
+}

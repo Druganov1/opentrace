@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyotrace"
+version = "0.1.0"
+description = "Python adapter and addon API for the OpenTrace HTTP/HTTPS debugging engine"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "OpenTrace contributors" }]
+keywords = ["http", "https", "debugging", "proxy", "mitm", "opentrace"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Internet :: Proxy Servers",
+  "Topic :: Software Development :: Debuggers",
+]
+
+[project.urls]
+Homepage = "https://github.com/opentrace/otrace"
+
+[tool.setuptools.packages.find]
+include = ["pyotrace*"]

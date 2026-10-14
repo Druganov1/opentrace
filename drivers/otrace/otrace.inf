@@ -1,0 +1,43 @@
+; otrace.inf - primitive (non-PnP) driver installation for OpenTrace.
+;
+; Preferred install is scripts\install.ps1 (sc.exe create), which is simpler and
+; works on every SKU. This INF exists so the driver can also be installed with
+; setupapi (Right-click > Install, or RUNDLL32 setupapi.dll,InstallHinfSection).
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %Provider%
+CatalogFile = otrace.cat
+DriverVer   = 10/13/2026,1.0.0.0
+
+[DestinationDirs]
+DefaultDestDir = 12
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+otrace.sys = 1,,
+
+[DefaultInstall.NTamd64]
+CopyFiles = OTrace.CopyFiles
+
+[DefaultInstall.NTamd64.Services]
+AddService = otracedrv, 0x00000002, OTrace.Service
+
+[OTrace.CopyFiles]
+otrace.sys,,,0x00000002
+
+[OTrace.Service]
+DisplayName    = %ServiceName%
+ServiceType    = 1                  ; SERVICE_KERNEL_DRIVER
+StartType      = 3                  ; SERVICE_DEMAND_START
+ErrorControl   = 1                  ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %12%\otrace.sys
+
+[Strings]
+Provider     = "OpenTrace"
+ServiceName  = "OpenTrace Capture Driver (otracedrv)"
+DiskName     = "OpenTrace Capture Driver"
